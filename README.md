@@ -143,11 +143,32 @@ streamlit run exec_report.py
 
 Streamlit opens the dashboard in your browser. Use the **Refresh data** button to clear caches and re-pull.
 
+### Static HTML version (no Streamlit)
+
+`exec_report_html.py` produces the **same report as a single self-contained HTML file** — same sections, same numbers — that you can open, email, or archive. Standard library only (no `streamlit`/`pandas` needed); the Model Scanning SDK auto-installs the same way.
+
+```bash
+# newest CSV + credentials.json from the script folder / current folder → ./exec_report.html
+python3 exec_report_html.py
+
+# explicit inputs and output
+python3 exec_report_html.py export.csv --creds credentials.json --out report.html
+```
+
+| Flag | Purpose | Default |
+|---|---|---|
+| `csv_path` (positional) | API-Intercept CSV export | `$API_INTERCEPT_CSV`, else newest `ai_security_airs_api_intercept*.csv` |
+| `--creds PATH` | Path to `credentials.json` | script folder, then cwd |
+| `--days N` | Window for the live pillars (Model Scanning, Red-Teaming) | `7` |
+| `--out PATH` | Output HTML file | `exec_report.html` in the current folder |
+
+> The generated HTML contains tenant data (API key names, violation counts, model and scan names) — treat it like the CSV and don't commit it.
+
 ---
 
 ## What you'll see
 
-- **API-Intercept** — total scans, malicious/benign, blocked counts, top guardrail detections (tenant-wide, generic traffic excluded), and top API keys by scan volume.
+- **API-Intercept** — total scans, malicious/benign, blocked counts, top guardrail detections (tenant-wide, generic traffic excluded), and **every API key** with its scan, malicious, and blocked counts.
 - **Model Scanning** — total scans, allowed / allowed-with-alerts / blocked, unique models scanned, and top violation reasons.
 - **Red-Teaming** — targets configured, scans run, targets scanned, and a table of scans in the window. Shows a clear notice if the service account isn't entitled for Red-Teaming (HTTP 401).
 
