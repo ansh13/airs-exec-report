@@ -222,12 +222,15 @@ def load_api_intercept(path, mtime, days):
     verd = Counter(v[0] for v in scan.values())
     act = Counter(v[1] for v in scan.values())
     apps = Counter(v[2] for v in scan.values() if v[2] and v[2] != "None")
+    app_mal = Counter(v[2] for v in scan.values() if v[2] and v[2] != "None" and v[0] == "malicious")
+    app_blk = Counter(v[2] for v in scan.values() if v[2] and v[2] != "None" and v[1] == "block")
     models = Counter(v[3] for v in scan.values() if v[3] and v[3] != "None")
     envs = Counter(v[4] for v in scan.values() if v[4])
     return {"total": len(scan), "malicious": verd.get("malicious", 0),
             "benign": verd.get("benign", 0),
             "blocked": act.get("block", 0), "allowed": act.get("allow", 0),
-            "hit_scans": len(hit_scans), "apps": apps, "models": models, "envs": envs,
+            "hit_scans": len(hit_scans), "apps": apps, "app_mal": app_mal, "app_blk": app_blk,
+            "models": models, "envs": envs,
             "sev": sev_rows, "guardrails": dict(gsev),
             "span": (tmin.date().isoformat(), tmax.date().isoformat()) if tmin else None}
 
@@ -293,9 +296,12 @@ else:
     cc.metric("Benign", f"{ai['benign']:,}")
     dd.metric("Blocked", f"{ai['blocked']:,}")
     if ai["apps"]:
-        st.caption("Top API keys (by scans)")
-        st.dataframe(pd.DataFrame(ai["apps"].most_common(6), columns=["API Key Name", "Scans"]),
-                     use_container_width=True, hide_index=True)
+        st.caption(f"All API keys ({len(ai['apps'])}, by scans)")
+        keys_df = pd.DataFrame(
+            [(k, n, ai["app_mal"].get(k, 0), ai["app_blk"].get(k, 0)) for k, n in ai["apps"].most_common()],
+            columns=["API Key Name", "Scans", "Malicious", "Blocked"])
+        st.dataframe(keys_df, use_container_width=True, hide_index=True,
+                     height=min(36 * (len(keys_df) + 1) + 3, 800))   # show every row without scrolling
 
 st.divider()
 

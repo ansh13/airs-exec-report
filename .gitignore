@@ -14,3 +14,6 @@ venv/
 
 # macOS
 .DS_Store
+
+# Generated reports (contain tenant data)
+exec_report.html
